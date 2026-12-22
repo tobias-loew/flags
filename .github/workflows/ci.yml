@@ -240,7 +240,7 @@ jobs:
         if: matrix.container
         run: |
           apt-get update
-          apt-get -y install sudo python3 git g++
+          apt-get -y install sudo python3 git g++ curl
 
       - name: Install packages
         if: matrix.install
@@ -315,13 +315,11 @@ jobs:
             addrmd: 32,64
             os: windows-2022
             msvcver: 2017
-            environment_script: 'call "C:/Program Files (x86)/Microsoft Visual Studio/2017/Community/VC/Auxiliary/Build/vcvars64.bat"'
           - toolset: msvc-14.1
             cxxstd: "11,14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2017
-            environment_script: 'call "C:/Program Files (x86)/Microsoft Visual Studio/2017/Community/VC/Auxiliary/Build/vcvars64.bat"'
           - toolset: msvc-14.2
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
@@ -429,7 +427,7 @@ jobs:
       - name: Setup Boost
         shell: cmd
         run: |
-          if not "${{ matrix.environment_script }}"=="" ${{ matrix.environment_script }}
+          if /i "${{ matrix.msvcver }}"=="2017" call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars64.bat"
 
           echo GITHUB_REPOSITORY: %GITHUB_REPOSITORY%
           for /f %%i in ("%GITHUB_REPOSITORY%") do set LIBRARY=%%~nxi
@@ -458,7 +456,7 @@ jobs:
       - name: Run tests
         shell: cmd
         run: |
-          if not "${{ matrix.environment_script }}"=="" ${{ matrix.environment_script }}
+          if /i "${{ matrix.msvcver }}"=="2017" call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars64.bat"
           ${{ matrix.set_env }}
 
           cd ../boost-root
