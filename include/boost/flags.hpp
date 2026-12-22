@@ -2425,7 +2425,7 @@ static_assert(false, "multiple relational operation options specified");
 #define BOOST_FLAGS_LOCAL_GENERATE_PRE_INCREMENT_FORWARD_0(E)
 
 #define BOOST_FLAGS_LOCAL_GENERATE_PRE_INCREMENT_FORWARD_1(E)                                       \
-    BOOST_FLAGS_FORWARD_UNARY_OPERATOR(E, friend, +, ::boost::flags::impl::bool_convertible<E>)
+    BOOST_FLAGS_FORWARD_UNARY_OPERATOR(E, friend, ++, ::boost::flags::impl::bool_convertible<E>)
 
 
 #define BOOST_FLAGS_LOCAL_GENERATE_PRE_INCREMENT_FORWARD_(E, VALUE)                                 \
