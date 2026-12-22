@@ -32,6 +32,9 @@ namespace TEST_NAMESPACE {
     // enable relops_builtin_enum
     BOOST_FLAGS_ENABLE_PRE_INCREMENT(flags_enum)
 
+    static_assert(static_cast<bool>(++flags_enum::bit_0), "A nonzero flag should convert to true after pre-increment.");
+    static_assert(!static_cast<bool>(++(flags_enum::bit_0 & flags_enum::bit_1)), "An empty flag should convert to false after pre-increment.");
+
     enum
 #ifndef TEST_COMPILE_UNSCOPED
         class
@@ -49,6 +52,13 @@ namespace TEST_NAMESPACE {
 
 void test_pre_increment() {
 
+    flags_enum value = flags_enum::bit_0;
+    auto incremented_value = ++value;
+    BOOST_TEST(static_cast<bool>(incremented_value));
+    BOOST_TEST(value == flags_enum::bit_0);
+
+    auto empty_value = ++(flags_enum::bit_0 & flags_enum::bit_1);
+    BOOST_TEST(!static_cast<bool>(empty_value));
 
 #ifdef TEST_COMPILE_FAIL_PRE_INCREMENT_1
     {

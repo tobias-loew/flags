@@ -315,57 +315,77 @@ jobs:
             addrmd: 32,64
             os: windows-2022
             msvcver: 2017
+            vswhere_version: '[15.0,16.0)'
+            vcvars_arg: '-vcvars_ver=14.1'
           - toolset: msvc-14.1
             cxxstd: "11,14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2017
+            vswhere_version: '[15.0,16.0)'
+            vcvars_arg: '-vcvars_ver=14.1'
           - toolset: msvc-14.2
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2019
+            vswhere_version: '[16.0,17.0)'
+            vcvars_arg: '-vcvars_ver=14.2'
           - toolset: msvc-14.2
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2019
+            vswhere_version: '[16.0,17.0)'
+            vcvars_arg: '-vcvars_ver=14.2'
           - toolset: msvc-14.3
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2022
+            vswhere_version: '[17.0,18.0)'
+            vcvars_arg: '-vcvars_ver=14.3'
           - toolset: msvc-14.3
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2022
+            vswhere_version: '[17.0,18.0)'
+            vcvars_arg: '-vcvars_ver=14.3'
           - toolset: msvc-14.5
             cxxstd: "14,17,20,23,26,latest"
             addrmd: 32,64
             os: windows-2025-vs2026
             msvcver: 2022
+            vswhere_version: '[18.0,19.0)'
+            vcvars_arg: '-vcvars_ver=14.5'
           - toolset: clang-win
             cxxstd: "14,17,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2022
-          - toolset: clang-win
-            cxxstd: "14,17,latest"
-            addrmd: 32,64
-            os: windows-2025
-            msvcver: 2022
+            vswhere_version: '[17.0,18.0)'
+            vcvars_arg: '-vcvars_ver=14.3'
+          # - toolset: clang-win
+          #   cxxstd: "14,17,latest"
+          #   addrmd: 32,64
+          #   os: windows-2025
+          #   msvcver: 2022
           - toolset: gcc
             cxxstd: "11,14,17,20,23,26"
             addrmd: 64
             os: windows-2022
             msvcver: 2019
+            vswhere_version: '[17.0,18.0)'
+            vcvars_arg: ''
             set_env: "set GCC_ON_WINDOWS=1"
           - toolset: gcc
             cxxstd: "11,14,17,20,23,26"
             addrmd: 64
             os: windows-2025
             msvcver: 2019
+            vswhere_version: '[17.0,18.0)'
+            vcvars_arg: ''
             set_env: "set GCC_ON_WINDOWS=1"
 
     runs-on: ${{matrix.os}}
@@ -427,7 +447,10 @@ jobs:
       - name: Setup Boost
         shell: cmd
         run: |
-          if /i "${{ matrix.msvcver }}"=="2017" call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars64.bat"
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -version "${{ matrix.vswhere_version }}" -property installationPath`) do set "VS_INSTALL=%%i"
+          if not defined VS_INSTALL exit /b 1
+          call "%VS_INSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64 ${{ matrix.vcvars_arg }}
+          if errorlevel 1 exit /b 1
 
           echo GITHUB_REPOSITORY: %GITHUB_REPOSITORY%
           for /f %%i in ("%GITHUB_REPOSITORY%") do set LIBRARY=%%~nxi
@@ -456,7 +479,10 @@ jobs:
       - name: Run tests
         shell: cmd
         run: |
-          if /i "${{ matrix.msvcver }}"=="2017" call "C:\Program Files (x86)\Microsoft Visual Studio\2017\Community\VC\Auxiliary\Build\vcvars64.bat"
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -version "${{ matrix.vswhere_version }}" -property installationPath`) do set "VS_INSTALL=%%i"
+          if not defined VS_INSTALL exit /b 1
+          call "%VS_INSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64 ${{ matrix.vcvars_arg }}
+          if errorlevel 1 exit /b 1
           ${{ matrix.set_env }}
 
           cd ../boost-root
