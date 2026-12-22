@@ -636,7 +636,7 @@ pre.rouge .gs {
 <li><a href="#operator_5">operator|=</a></li>
 <li><a href="#operator_6">operator^=</a></li>
 <li><a href="#operator_7">operator!</a></li>
-<li><a href="#pre_increment_operator_2">pre-increment operator++</a></li>
+<li><a href="#pre_increment_operator_plusplus">pre-increment operator++</a></li>
 <li><a href="#BOOST_FLAGS_AND">Pseudo operator BOOST_FLAGS_AND</a></li>
 </ul>
 </li>
@@ -975,7 +975,7 @@ inaccessible for in-class <code>constexpr</code> constructions. To work around t
 <p>Furthermore, the unary plus and unary minus operator are deleted for enabled unscoped enumerations.</p>
 </div>
 <div class="paragraph">
-<p>For pre-increment `operator` cf. xref:pre-increment operator[pre-increment operator++].</p>
+<p>For pre-increment <code>operator++</code> cf. <a href="#pre_increment_operator_plusplus">pre-increment operator++</a>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1470,10 +1470,10 @@ So, with an previously unscoped enum and the code <code>e1 &amp; ~(e2 | e3)</cod
 <p><code>e1 &amp; ~(++e2 | e3)</code></p>
 </li>
 <li>
-<p><code>e1 &amp; ~(e2 | ++e3)</code></p>
+<p><code>++e1 &amp; ~(++e2 | ++e3)</code></p>
 </li>
 <li>
-<p><code>+(e1 &amp; +(~(e2 | ++e3)))</code></p>
+<p><code>++(++e1 &amp; ++(~(++e2 | ++e3)))</code></p>
 </li>
 <li>
 <p>&#8230;&#8203;</p>
@@ -1481,7 +1481,7 @@ So, with an previously unscoped enum and the code <code>e1 &amp; ~(e2 | e3)</cod
 </ul>
 </div>
 <div class="paragraph">
-<p>To enable the pre-increment `operator` for an enumeration `E`, use the option  xref:BOOST_FLAGS[`BOOST_FLAGS_PRE_INCREMENT`] (see also xref:pre-increment operator[pre-increment operator++]).</p>
+<p>To enable the pre-increment <code>operator++</code> for an enumeration <code>E</code>, use the option  <a href="#boost_flags"><code>BOOST_FLAGS_PRE_INCREMENT</code></a> (see also <a href="#pre_increment_operator_plusplus">pre-increment operator++</a>).</p>
 </div>
 </li>
 <li>
@@ -2483,7 +2483,7 @@ enumeration <code>boost::flags::options</code> has the following options:</p>
 <p><code>enable</code>:  enables <code>E</code></p>
 </li>
 <li>
-<p><code>pre_increment</code>:  enables pre-increment`operator++` for <code>E</code> (see also <a href="#pre_increment"><code>pre_increment</code></a>)</p>
+<p><code>pre_increment</code>:  enables pre-increment <code>operator++</code> for <code>E</code> (see also <a href="#pre_increment"><code>pre_increment</code></a>)</p>
 </li>
 <li>
 <p><code>disable_complement</code>:  disables the usage of <code>complement&lt;E&gt;</code> (see also <a href="#disable_complement"><code>disable_complement</code></a>)</p>
@@ -2589,7 +2589,7 @@ e.g.</p>
 In boolean contexts, the expression `e</code> is equivalent to <code>any(e)</code>.</p>
 </div>
 <div class="paragraph">
-<p>(cf. <a href="#pre-increment operator[pre-increment operator] and xref:BOOST_FLAGS"><code>BOOST_FLAGS_PRE_INCREMENT</code></a>)</p>
+<p>(cf. <a href="#pre_increment_operator_plusplus">pre-increment operator++</a> and <a href="#boost_flags"><code>BOOST_FLAGS_PRE_INCREMENT</code></a>)</p>
 </div>
 </div>
 <div class="sect3">
@@ -2967,14 +2967,14 @@ There exists also a function object <code>total_order</code>:</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="pre_increment_operator_2">pre-increment operator++</h4>
+<h4 id="pre_increment_operator_plusplus">pre-increment operator++</h4>
 <div class="paragraph">
 <p>The pre-increment <code>operator++</code> wraps a value <code>e</code> of type <code>E</code> into an implementation defined type, with the following properties:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>has an <code>explicit operator bool</code>, such that in boolean contexts <code>+e</code> and <code>any(e)</code> yield the same result</p>
+<p>has an <code>explicit operator bool</code>, such that in boolean contexts <code>++e</code> and <code>any(e)</code> yield the same result</p>
 </li>
 <li>
 <p>has a member function <code>get_enum_value() const</code>, which returns the value <code>e</code> back</p>
@@ -2983,14 +2983,14 @@ There exists also a function object <code>total_order</code>:</p>
 <p>the wrapped type propagates through bitwise operators <code>&amp;</code>, <code>|</code>, <code>^</code> and <code>~</code>, i.e. when at least one of their arguments is wrapped then the result is also wrapped</p>
 </li>
 <li>
-<p>the wrapping is idempotent, i.e. <code>+(+e)</code> is equivalent to <code>+e</code></p>
+<p>the wrapping is idempotent, i.e. <code>(e)</code> is equivalent to <code>++e</code></p>
 </li>
 </ul>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="cpp">    <span class="c1">// in boolean contexts</span>
-    <span class="k">if</span><span class="p">(</span><span class="o">+</span><span class="n">e</span><span class="p">)</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
+    <span class="k">if</span><span class="p">(</span><span class="o">++</span><span class="n">e</span><span class="p">)</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
 
     <span class="c1">// is equivalent to</span>
     <span class="k">if</span><span class="p">(</span><span class="n">any</span><span class="p">(</span><span class="n">e</span><span class="p">))</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span></code></pre>

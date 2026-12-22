@@ -277,7 +277,7 @@ enables Boost.Flags for an enumeration `E`. All optional features are disabled.
 * or with return-type `template<boost::flags::options Opts> boost::flags::options_constant`, where the 
  enumeration `boost::flags::options` has the following options:
 ** `enable`:  enables `E`
-** `pre_increment`:  enables pre-increment`operator++` for `E` (see also xref:pre_increment[`pre_increment`])
+** `pre_increment`:  enables pre-increment `operator++` for `E` (see also xref:pre_increment[`pre_increment`])
 ** `disable_complement`:  disables the usage of `complement<E>` (see also xref:disable_complement[`disable_complement`])
 ** `logical_and`:  enables `operator&&` for `E` (see also xref:logical_and[`logical_and`])
 e.g.
@@ -360,7 +360,7 @@ template<> struct boost::flags::enable<E>
 For an expression `e` of an enabled enumeration, the pre-increment operator wraps `++e` into an implementation defined type which has an `explicit operator bool()` and promotes the wrapped type through further bitwise operations. 
 In boolean contexts, the expression `++e` is equivalent to `any(e)`.
 
-(cf. xref:pre-increment operator++[pre-increment operator++] and xref:BOOST_FLAGS[`BOOST_FLAGS_PRE_INCREMENT`])
+(cf. xref:pre_increment_operator_plusplus[pre-increment operator++] and xref:BOOST_FLAGS[`BOOST_FLAGS_PRE_INCREMENT`])
 
 
 [#logical_and]
@@ -575,20 +575,20 @@ The `operator!` tests if a value is empty.
     bool operator!(E e) { return e == E{}; }
 ----
 
-
+[#pre_increment_operator_plusplus]
 ### pre-increment operator++
 
 The pre-increment `operator++` wraps a value `e` of type `E` into an implementation defined type, with the following properties:
 
-* has an `explicit operator bool`, such that in boolean contexts `+e` and `any(e)` yield the same result
+* has an `explicit operator bool`, such that in boolean contexts `++e` and `any(e)` yield the same result
 * has a member function `get_enum_value() const`, which returns the value `e` back
 * the wrapped type propagates through bitwise operators `&`, `|`, `^` and `~`, i.e. when at least one of their arguments is wrapped then the result is also wrapped
-* the wrapping is idempotent, i.e. `+(+e)` is equivalent to `+e`
+* the wrapping is idempotent, i.e. `++(++e)` is equivalent to `++e`
 
 [source]
 ----
     // in boolean contexts
-    if(+e) { ... }
+    if(++e) { ... }
     
     // is equivalent to
     if(any(e)) { ... }

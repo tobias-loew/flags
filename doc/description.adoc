@@ -221,7 +221,7 @@ and
 
 Furthermore, the unary plus and unary minus operator are deleted for enabled unscoped enumerations.
 
-For pre-increment `operator++` cf. xref:pre-increment operator++[pre-increment operator++].
+For pre-increment `operator\\++` cf. xref:pre_increment_operator_plusplus[pre-increment operator++].
 
 ## The underlying type
 
@@ -549,12 +549,12 @@ So, with an previously unscoped enum and the code `e1 & ~(e2 | e3)` in boolean c
 ** `++(e1 & ~(e2 | e3))`
 ** `++e1 & ~(e2 | e3)`
 ** `e1 & ~(++e2 | e3)`
-** `++e1 & ~(++e2 | ++e3)`
-** `+(++e1 & +(~(++e2 | ++e3)))`
+** `\\++e1 & ~(++e2 | ++e3)`
+** `\\++(++e1 & \\++(~(++e2 | ++e3)))`
 ** ...
 
 +
-To enable the pre-increment `operator++` for an enumeration `E`, use the option  xref:BOOST_FLAGS[`BOOST_FLAGS_PRE_INCREMENT`] (see also xref:pre-increment operator++[pre-increment operator++]).
+To enable the pre-increment `operator\\++` for an enumeration `E`, use the option  xref:BOOST_FLAGS[`BOOST_FLAGS_PRE_INCREMENT`] (see also xref:pre_increment_operator_plusplus[pre-increment operator++]).
 
 * a pseudo operator xref:BOOST_FLAGS_AND[`BOOST_FLAGS_AND`] with the same precedence and associativity as `operator&` but returning a `bool`:
 ** `e1 BOOST_FLAGS_AND e2` is equivalent to `any(e1 & e2)` 
