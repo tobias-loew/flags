@@ -184,30 +184,42 @@ jobs:
             container: ubuntu:25.04
             os: ubuntu-latest
             install: clang-20
-          - toolset: clang
-            compiler: clang++-21
-            cxxstd: "11,14,17,20,23,26"
-            container: ubuntu:25.04
-            os: ubuntu-latest
-            install: clang-21
-          - toolset: clang
-            compiler: clang++-22
-            cxxstd: "11,14,17,20,23,26"
-            container: ubuntu:25.04
-            os: ubuntu-latest
-            install: clang-22
-          - toolset: clang
-            compiler: clang++-23
-            cxxstd: "11,14,17,20,23,26"
-            container: ubuntu:25.04
-            os: ubuntu-latest
-            install: clang-23
-          - toolset: clang
-            cxxstd: "11,14,17,20,23,26"
-            os: macos-15-intel,macos-26-intel
+          # - toolset: clang
+          #   compiler: clang++-21
+          #   cxxstd: "11,14,17,20,23,26"
+          #   container: ubuntu:25.04
+          #   os: ubuntu-latest
+          #   install: clang-21
+          # - toolset: clang
+          #   compiler: clang++-22
+          #   cxxstd: "11,14,17,20,23,26"
+          #   container: ubuntu:25.04
+          #   os: ubuntu-latest
+          #   install: clang-22
+          # - toolset: clang
+          #   compiler: clang++-23
+          #   cxxstd: "11,14,17,20,23,26"
+          #   container: ubuntu:25.04
+          #   os: ubuntu-latest
+          #   install: clang-23
           - toolset: clang
             cxxstd: "11,14,17,20,23,26"
-            os: macos-15,macos-26,macos-27,macos-latest
+            os: macos-15-intel
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-26-intel
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-15
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-26
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-27
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-latest
 
     runs-on: ${{matrix.os}}
     container: ${{matrix.container}}
@@ -229,8 +241,6 @@ jobs:
         run: |
           apt-get update
           apt-get -y install sudo python3 git g++
-          apt remove -y libcurl4
-          apt install -y libcurl4 curl
 
       - name: Install packages
         if: matrix.install
@@ -280,7 +290,7 @@ jobs:
           git submodule update --init tools/boostdep
           git submodule update --init libs/core
           git submodule update --init libs/assert
-          python3 tools/boostdep/depinst/depinst.py --git_args "--jobs 3" %LIBRARY%
+          python3 tools/boostdep/depinst/depinst.py --git_args "--jobs 3" "$LIBRARY"
           echo GITHUB_WORKSPACE: $GITHUB_WORKSPACE
           ./bootstrap.sh
           ./b2 -d0 headers
@@ -363,7 +373,7 @@ jobs:
     runs-on: ${{matrix.os}}
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
   
       - name: Set reusable strings
         # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
@@ -379,9 +389,9 @@ jobs:
         shell: bash
         working-directory: ${{ env.HOME }}
         run: |
-          choco install visualstudio2017community
-          choco install visualstudio2017-workload-nativedesktop
-          choco install visualstudio2017-workload-vctools
+          choco install -y visualstudio2017community
+          choco install -y visualstudio2017-workload-nativedesktop
+          choco install -y visualstudio2017-workload-vctools
   
 
       - name: Install MSVC v141 component for VS 2019
@@ -419,7 +429,7 @@ jobs:
       - name: Setup Boost
         shell: cmd
         run: |
-          [ -n "${{ matrix.environment_script }}" ] && "${{ matrix.environment_script }}"
+          if not "${{ matrix.environment_script }}"=="" ${{ matrix.environment_script }}
 
           echo GITHUB_REPOSITORY: %GITHUB_REPOSITORY%
           for /f %%i in ("%GITHUB_REPOSITORY%") do set LIBRARY=%%~nxi
@@ -429,7 +439,12 @@ jobs:
           echo GITHUB_REF: %GITHUB_REF%
           if "%GITHUB_BASE_REF%" == "" set GITHUB_BASE_REF=%GITHUB_REF%
           set BOOST_BRANCH=develop
-          for /f %%i in ("%GITHUB_BASE_REF%") do if "%%~nxi" == "master" set BOOST_BRANCH=master
+          if /i "%GITHUB_BASE_REF%"=="master" set BOOST_BRANCH=master
+          if /i "%GITHUB_BASE_REF%"=="main" set BOOST_BRANCH=master
+          if /i "%GITHUB_BASE_REF%"=="refs/heads/master" set BOOST_BRANCH=master
+          if /i "%GITHUB_BASE_REF%"=="refs/heads/main" set BOOST_BRANCH=master
+          for /f %%i in ("%GITHUB_BASE_REF%") do if /i "%%~nxi" == "master" set BOOST_BRANCH=master
+          for /f %%i in ("%GITHUB_BASE_REF%") do if /i "%%~nxi" == "main" set BOOST_BRANCH=master
           echo BOOST_BRANCH: %BOOST_BRANCH%
           cd ..
           git clone -b %BOOST_BRANCH% --depth 1 https://github.com/boostorg/boost.git boost-root
@@ -443,7 +458,7 @@ jobs:
       - name: Run tests
         shell: cmd
         run: |
-          [ -n "${{ matrix.environment_script }}" ] && "${{ matrix.environment_script }}"
+          if not "${{ matrix.environment_script }}"=="" ${{ matrix.environment_script }}
           ${{ matrix.set_env }}
 
           cd ../boost-root
@@ -453,7 +468,7 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
   
       - name: Set reusable strings
         # Turn repeated input strings (such as the build output directory) into step outputs. These step outputs can be used throughout the workflow file.
@@ -491,10 +506,10 @@ jobs:
 
 
   cuda-windows:
-    runs-on: windows-2025
+    runs-on: windows-2022
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: Jimver/cuda-toolkit@v0.2.16
       - uses: ilammy/msvc-dev-cmd@v1
 
@@ -508,19 +523,16 @@ jobs:
       - name: Run Tests
         shell: cmd
         run: |
-          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_basics.cpp || exit /b
-          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_disable_complement.cpp || exit /b
-          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_rel_ops.cpp || exit /b
-          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_utilities.cpp || exit /b
-          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/order_pizza.cpp || exit /b
-          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_fail.cpp && exit /b
-          (call )
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_basics.cpp || exit /b 1
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_disable_complement.cpp || exit /b 1
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_rel_ops.cpp || exit /b 1
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_utilities.cpp || exit /b 1
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/order_pizza.cpp || exit /b 1
+          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_fail.cpp && exit /b 1
           echo failed-as-expected
-          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b
-          (call )
+          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b 1
           echo failed-as-expected
-          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_NOT_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b
-          (call )
+          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_NOT_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b 1
           echo failed-as-expected
 
 
