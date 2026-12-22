@@ -185,14 +185,29 @@ jobs:
             os: ubuntu-latest
             install: clang-20
           - toolset: clang
-            cxxstd: "11,14,17,20,2b"
-            os: macos-14
+            compiler: clang++-21
+            cxxstd: "11,14,17,20,23,26"
+            container: ubuntu:25.04
+            os: ubuntu-latest
+            install: clang-21
           - toolset: clang
-            cxxstd: "11,14,17,20,2b"
-            os: macos-15
+            compiler: clang++-22
+            cxxstd: "11,14,17,20,23,26"
+            container: ubuntu:25.04
+            os: ubuntu-latest
+            install: clang-22
           - toolset: clang
-            cxxstd: "11,14,17,20,2b"
-            os: macos-latest
+            compiler: clang++-23
+            cxxstd: "11,14,17,20,23,26"
+            container: ubuntu:25.04
+            os: ubuntu-latest
+            install: clang-23
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-15-intel,macos-26-intel
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-15,macos-26,macos-27,macos-latest
 
     runs-on: ${{matrix.os}}
     container: ${{matrix.container}}
@@ -316,6 +331,11 @@ jobs:
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
+            msvcver: 2022
+          - toolset: msvc-14.5
+            cxxstd: "14,17,20,23,26,latest"
+            addrmd: 32,64
+            os: windows-2025-vs2026
             msvcver: 2022
           - toolset: clang-win
             cxxstd: "14,17,latest"
@@ -488,18 +508,18 @@ jobs:
       - name: Run Tests
         shell: cmd
         run: |
-          nvcc -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_basics.cpp || exit /b
-          nvcc -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_disable_complement.cpp || exit /b
-          nvcc -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_rel_ops.cpp || exit /b
-          nvcc -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_utilities.cpp || exit /b
-          nvcc -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/order_pizza.cpp || exit /b
-          nvcc -x cu -DTEST_COMPILE_FAIL -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_fail.cpp && exit /b
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_basics.cpp || exit /b
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_disable_complement.cpp || exit /b
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_rel_ops.cpp || exit /b
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/test_utilities.cpp || exit /b
+          nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/order_pizza.cpp || exit /b
+          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_fail.cpp && exit /b
           (call )
           echo failed-as-expected
-          nvcc -x cu -DTEST_COMPILE_FAIL_WITH_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b
+          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b
           (call )
           echo failed-as-expected
-          nvcc -x cu -DTEST_COMPILE_FAIL_WITH_NOT_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b
+          nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_NOT_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b
           (call )
           echo failed-as-expected
 
