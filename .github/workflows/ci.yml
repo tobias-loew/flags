@@ -208,18 +208,18 @@ jobs:
           - toolset: clang
             cxxstd: "11,14,17,20,23,26"
             os: macos-26-intel
-          # - toolset: clang
-          #   cxxstd: "11,14,17,20,23,26"
-          #   os: macos-15
+          - toolset: clang
+            cxxstd: "11,14,17,20,23,26"
+            os: macos-15
           # - toolset: clang
           #   cxxstd: "11,14,17,20,23,26"
           #   os: macos-26
           # - toolset: clang
           #   cxxstd: "11,14,17,20,23,26"
           #   os: macos-27
-          - toolset: clang
-            cxxstd: "11,14,17,20,23,26"
-            os: macos-latest
+          # - toolset: clang
+          #   cxxstd: "11,14,17,20,23,26"
+          #   os: macos-latest
 
     runs-on: ${{matrix.os}}
     container: ${{matrix.container}}
