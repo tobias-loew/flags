@@ -316,56 +316,56 @@ jobs:
             os: windows-2022
             msvcver: 2017
             vswhere_version: '[15.0,16.0)'
-            vcvars_arg: '-vcvars_ver=14.1'
+            vcvars_arg: ''
           - toolset: msvc-14.1
             cxxstd: "11,14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2017
             vswhere_version: '[15.0,16.0)'
-            vcvars_arg: '-vcvars_ver=14.1'
+            vcvars_arg: ''
           - toolset: msvc-14.2
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2019
             vswhere_version: '[16.0,17.0)'
-            vcvars_arg: '-vcvars_ver=14.2'
+            vcvars_arg: ''
           - toolset: msvc-14.2
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2019
             vswhere_version: '[16.0,17.0)'
-            vcvars_arg: '-vcvars_ver=14.2'
+            vcvars_arg: ''
           - toolset: msvc-14.3
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2022
             vswhere_version: '[17.0,18.0)'
-            vcvars_arg: '-vcvars_ver=14.3'
+            vcvars_arg: ''
           - toolset: msvc-14.3
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2022
             vswhere_version: '[17.0,18.0)'
-            vcvars_arg: '-vcvars_ver=14.3'
+            vcvars_arg: ''
           - toolset: msvc-14.5
             cxxstd: "14,17,20,23,26,latest"
             addrmd: 32,64
             os: windows-2025-vs2026
             msvcver: 2022
             vswhere_version: '[18.0,19.0)'
-            vcvars_arg: '-vcvars_ver=14.5'
+            vcvars_arg: ''
           - toolset: clang-win
             cxxstd: "14,17,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2022
             vswhere_version: '[17.0,18.0)'
-            vcvars_arg: '-vcvars_ver=14.3'
+            vcvars_arg: ''
           # - toolset: clang-win
           #   cxxstd: "14,17,latest"
           #   addrmd: 32,64
