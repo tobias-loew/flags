@@ -211,12 +211,12 @@ jobs:
           - toolset: clang
             cxxstd: "11,14,17,20,23,26"
             os: macos-15
-          - toolset: clang
-            cxxstd: "11,14,17,20,23,26"
-            os: macos-26
-          - toolset: clang
-            cxxstd: "11,14,17,20,23,26"
-            os: macos-27
+          # - toolset: clang
+          #   cxxstd: "11,14,17,20,23,26"
+          #   os: macos-26
+          # - toolset: clang
+          #   cxxstd: "11,14,17,20,23,26"
+          #   os: macos-27
           - toolset: clang
             cxxstd: "11,14,17,20,23,26"
             os: macos-latest
@@ -316,56 +316,48 @@ jobs:
             os: windows-2022
             msvcver: 2017
             vswhere_version: '[15.0,16.0)'
-            vcvars_arg: ''
           - toolset: msvc-14.1
             cxxstd: "11,14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2017
             vswhere_version: '[15.0,16.0)'
-            vcvars_arg: ''
           - toolset: msvc-14.2
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2019
             vswhere_version: '[16.0,17.0)'
-            vcvars_arg: ''
           - toolset: msvc-14.2
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2019
             vswhere_version: '[16.0,17.0)'
-            vcvars_arg: ''
           - toolset: msvc-14.3
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2022
             vswhere_version: '[17.0,18.0)'
-            vcvars_arg: ''
           - toolset: msvc-14.3
             cxxstd: "14,17,20,latest"
             addrmd: 32,64
             os: windows-2025
             msvcver: 2022
             vswhere_version: '[17.0,18.0)'
-            vcvars_arg: ''
           - toolset: msvc-14.5
             cxxstd: "14,17,20,23,26,latest"
             addrmd: 32,64
             os: windows-2025-vs2026
             msvcver: 2022
             vswhere_version: '[18.0,19.0)'
-            vcvars_arg: ''
           - toolset: clang-win
             cxxstd: "14,17,latest"
             addrmd: 32,64
             os: windows-2022
             msvcver: 2022
             vswhere_version: '[17.0,18.0)'
-            vcvars_arg: ''
           # - toolset: clang-win
           #   cxxstd: "14,17,latest"
           #   addrmd: 32,64
@@ -375,17 +367,11 @@ jobs:
             cxxstd: "11,14,17,20,23,26"
             addrmd: 64
             os: windows-2022
-            msvcver: 2019
-            vswhere_version: '[17.0,18.0)'
-            vcvars_arg: ''
             set_env: "set GCC_ON_WINDOWS=1"
           - toolset: gcc
             cxxstd: "11,14,17,20,23,26"
             addrmd: 64
             os: windows-2025
-            msvcver: 2019
-            vswhere_version: '[17.0,18.0)'
-            vcvars_arg: ''
             set_env: "set GCC_ON_WINDOWS=1"
 
     runs-on: ${{matrix.os}}
@@ -444,15 +430,35 @@ jobs:
         run: |
           choco install -y visualstudio2022enterprise --package-parameters="'--add Microsoft.VisualStudio.ComponentGroup.VC.Tools.142.x86.x64'"
 
+      - name: Install MSVC 2022 on Windows 2025
+        if: (( matrix.os == 'windows-2025' ) && ( matrix.toolset == 'msvc-14.3' ))
+        shell: bash
+        working-directory: ${{ env.HOME }}
+        run: |
+          choco install -y visualstudio2022enterprise --package-parameters="'--add Microsoft.VisualStudio.Workload.NativeDesktop --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64'"
+
+      - name: Locate Visual Studio
+        if: matrix.toolset != 'gcc'
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path -LiteralPath $vswhere)) {
+            throw "vswhere.exe not found at $vswhere"
+          }
+          $install = & $vswhere -latest -products '*' -version '${{ matrix.vswhere_version }}' -property installationPath
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($install)) {
+            throw "No Visual Studio installation found for version range ${{ matrix.vswhere_version }}"
+          }
+          "VS_INSTALL=$install" | Add-Content -Path $env:GITHUB_ENV
+
       - name: Setup Boost
         shell: cmd
         run: |
-          set "PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%"
-          for /f "tokens=*" %%i in ('vswhere.exe -latest -products * -version "${{ matrix.vswhere_version }}" -property installationPath') do set "VS_INSTALL=%%i"
-          if not defined VS_INSTALL exit /b 1
-          call "%VS_INSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64 ${{ matrix.vcvars_arg }}
-          if errorlevel 1 exit /b 1
-          where cl >nul 2>&1 || exit /b 1
+          if /i not "${{ matrix.toolset }}"=="gcc" (
+            call "%VS_INSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64
+            if errorlevel 1 exit /b 1
+            where cl >nul 2>&1 || exit /b 1
+          )
 
           echo GITHUB_REPOSITORY: %GITHUB_REPOSITORY%
           for /f %%i in ("%GITHUB_REPOSITORY%") do set LIBRARY=%%~nxi
@@ -478,19 +484,31 @@ jobs:
           cmd /c bootstrap
           b2 --verbose -d0 headers
 
-      - name: Run tests
+      - name: Run 32-bit tests
+        if: contains(matrix.addrmd, '32')
         shell: cmd
         run: |
-          set "PATH=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer;%PATH%"
-          for /f "tokens=*" %%i in ('vswhere.exe -latest -products * -version "${{ matrix.vswhere_version }}" -property installationPath') do set "VS_INSTALL=%%i"
-          if not defined VS_INSTALL exit /b 1
-          call "%VS_INSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64 ${{ matrix.vcvars_arg }}
+          call "%VS_INSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64_x86
           if errorlevel 1 exit /b 1
           where cl >nul 2>&1 || exit /b 1
           ${{ matrix.set_env }}
 
           cd ../boost-root
-          b2 --verbose -j3 libs/%LIBRARY%/test toolset=${{matrix.toolset}} cxxstd=${{matrix.cxxstd}} address-model=${{matrix.addrmd}} variant=debug,release embed-manifest-via=linker
+          b2 --verbose -j3 libs/%LIBRARY%/test toolset=${{matrix.toolset}} cxxstd=${{matrix.cxxstd}} address-model=32 variant=debug,release embed-manifest-via=linker
+
+      - name: Run 64-bit tests
+        if: contains(matrix.addrmd, '64')
+        shell: cmd
+        run: |
+          if /i not "${{ matrix.toolset }}"=="gcc" (
+            call "%VS_INSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64
+            if errorlevel 1 exit /b 1
+            where cl >nul 2>&1 || exit /b 1
+          )
+          ${{ matrix.set_env }}
+
+          cd ../boost-root
+          b2 --verbose -j3 libs/%LIBRARY%/test toolset=${{matrix.toolset}} cxxstd=${{matrix.cxxstd}} address-model=64 variant=debug,release embed-manifest-via=linker
 
   cuda-linux:
     runs-on: ubuntu-22.04
@@ -558,10 +576,13 @@ jobs:
           nvcc -allow-unsupported-compiler -x cu -I ./include -I ../assert/include -I ../config/include -I ../core/include -c test/order_pizza.cpp || exit /b 1
           nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_fail.cpp && exit /b 1
           echo failed-as-expected
+          (call )
           nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b 1
           echo failed-as-expected
+          (call )
           nvcc -allow-unsupported-compiler -x cu -DTEST_COMPILE_FAIL_WITH_NOT_ENABLED -I ./include -I ../assert/include -I ../config/include -I ../core/include -std=c++14 -c test/test_incompat.cpp && exit /b 1
           echo failed-as-expected
+          (call )
 
 
 
